@@ -51,32 +51,32 @@ The Engine Bridge connects Kotlin UI code to the Vulkan-based AndroidEngine writ
 **Component Diagram:**
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    Kotlin/Android UI Layer                   │
-│                                                               │
+│                    Kotlin/Android UI Layer                  │
+│                                                             │
 │  ┌────────────────────────────────────────────────────┐     │
 │  │        NativeAndroidEngine.kt (Wrapper)            │     │
-│  │  - create()      - onDrag()      - onTap()        │     │
+│  │  - create()      - onDrag()      - onTap()     ,   │     │
 │  │  - destroy()     - onZoom()      - clearMarkers()  │     │
 │  │  - draw()        - onRotate()    - hasMarkers()    │     │
 │  └────────────────────────────────────────────────────┘     │
-│                           ↓                                   │
-│                   System.loadLibrary("renderEngine")          │
-└───────────────────────────────────────────────────────────────┘
+│                           ↓                                 │
+│                   System.loadLibrary("renderEngine")        │
+└─────────────────────────────────────────────────────────────┘
                             ↓
-┌───────────────────────────────────────────────────────────────┐
-│                      JNI Bridge Layer                         │
-│                                                               │
+┌─────────────────────────────────────────────────────────────┐
+│                      JNI Bridge Layer                       │
+│                                                             │
 │  ┌────────────────────────────────────────────────────┐     │
 │  │          Engine_bridge.cpp (JNI Functions)         │     │
 │  │  - Java_com_example_ipmedth_1nfi_bridge_...        │     │
 │  │  - Type conversions (jstring → C++, C++ → jarray)  │     │
-│  │  - Static instance management                       │     │
+│  │  - Static instance management                      │     │
 │  └────────────────────────────────────────────────────┘     │
-└───────────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────────┘
                             ↓
-┌───────────────────────────────────────────────────────────────┐
-│                   Native C++ Layer (Vulkan)                   │
-│                                                               │
+┌─────────────────────────────────────────────────────────────┐
+│                   Native C++ Layer (Vulkan)                 │
+│                                                             │
 │  ┌────────────────────────────────────────────────────┐     │
 │  │         AndroidEngine.cpp (Rendering Engine)       │     │
 │  │  - Vulkan initialization and rendering             │     │
@@ -84,7 +84,7 @@ The Engine Bridge connects Kotlin UI code to the Vulkan-based AndroidEngine writ
 │  │  - MarkerManager (evidence markers)                │     │
 │  │  - Camera system and transformations               │     │
 │  └────────────────────────────────────────────────────┘     │
-└───────────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ### Static Instance Management
@@ -733,35 +733,35 @@ The Minmap Bridge connects Kotlin to the COLMAP-based reconstruction engine.
 
 **Component Diagram:**
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                   Kotlin/Android UI Layer                     │
-│                                                               │
+┌─────────────────────────────────────────────────────────────┐
+│                   Kotlin/Android UI Layer                   │
+│                                                             │
 │  ┌─────────────────────────────────────────────────────┐    │
 │  │   NativeReconstructionEngine.kt (Wrapper)           │    │
-│  │  - create()                                          │    │
+│  │  - create()                                         │    │
 │  │  - extractMatchFeatures()                           │    │
-│  │  - reconstruct()                                     │    │
-│  │  - mapModel()                                        │    │
-│  │  - destroy()                                         │    │
+│  │  - reconstruct()                                    │    │
+│  │  - mapModel()                                       │    │
+│  │  - destroy()                                        │    │
 │  └─────────────────────────────────────────────────────┘    │
-│                         ↓                                     │
-│                System.loadLibrary("renderEngine")             │
-└──────────────────────────────────────────────────────────────┘
+│                         ↓                                   │
+│                System.loadLibrary("renderEngine")           │
+└─────────────────────────────────────────────────────────────┘
                           ↓
-┌──────────────────────────────────────────────────────────────┐
-│                     JNI Bridge Layer                          │
-│                                                               │
+┌─────────────────────────────────────────────────────────────┐
+│                     JNI Bridge Layer                        │
+│                                                             │
 │  ┌─────────────────────────────────────────────────────┐    │
 │  │        Minmap_bridge.cpp (JNI Functions)            │    │
 │  │  - Java_com_example_ipmedth_1nfi_bridge_...         │    │
 │  │  - Type conversions and error handling              │    │
 │  │  - Static engine instance management                │    │
 │  └─────────────────────────────────────────────────────┘    │
-└──────────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────────┘
                           ↓
-┌──────────────────────────────────────────────────────────────┐
-│                Native C++ Layer (COLMAP)                      │
-│                                                               │
+┌─────────────────────────────────────────────────────────────┐
+│                Native C++ Layer (COLMAP)                    │
+│                                                             │
 │  ┌─────────────────────────────────────────────────────┐    │
 │  │     minmap::ReconstructionEngine (COLMAP Wrapper)   │    │
 │  │  - Feature extraction (SIFT)                        │    │
@@ -769,7 +769,7 @@ The Minmap Bridge connects Kotlin to the COLMAP-based reconstruction engine.
 │  │  - Structure-from-Motion (SfM)                      │    │
 │  │  - Point cloud export (PLY)                         │    │
 │  └─────────────────────────────────────────────────────┘    │
-└──────────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ### Static Instance Management
