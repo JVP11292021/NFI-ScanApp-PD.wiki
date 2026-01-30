@@ -26,7 +26,6 @@ The PickingSystem consists of three main components:
 
 ### 1. PickingFramebuffer
 
-#### Purpose
 Creates and manages an off-screen framebuffer with multiple render targets for GPU-based object picking.
 
 #### Structure
@@ -74,9 +73,6 @@ The render pass uses:
 
 ### 2. PickingRenderSystem
 
-**Location:** `PickingSystem/PickingRenderSystem.hpp` and `PickingRenderSystem.cpp`
-
-#### Purpose
 Renders the scene into the picking framebuffer and reads back results to determine what was clicked.
 
 #### Key Data Structures
@@ -163,14 +159,10 @@ PickResult readPickResult()
 
 ### 3. MarkerManager
 
-**Location:** `PickingSystem/MarkerManager.h` and `MarkerManager.cpp`
-
-#### Purpose
 Manages placement, deletion, persistence, and rendering of evidence markers in the 3D scene.
 
 #### Features
 
-- **Multi-user support**: Markers tagged with evidence ID
 - **Persistence**: Save/load markers to/from text files
 - **Visual distinction**: Different colors for own vs. others' markers
 - **Billboard rotation**: Markers face the camera
@@ -178,7 +170,7 @@ Manages placement, deletion, persistence, and rendering of evidence markers in t
 
 #### Key Concepts
 
-**Evidence ID**: A unique identifier (e.g., "01", "02") that associates markers with specific actions or pieces of evidence. Users can only delete their own markers (matching current evidence ID).
+**Evidence ID**: An identifier that links markers to specific actions or pieces of evidence.
 
 #### Marker File Format
 
@@ -212,7 +204,6 @@ void loadMarkersFromTxt(const std::string& filePath, vle::EngineDevice& device, 
 - Creates 3D objects for each marker
 - Colors markers: selected (red) if matches current evidence ID, default (white) otherwise
 - Tracks highest marker number for auto-incrementing new markers
-- Creates marker model (markerPin.obj) from assets if not loaded
 
 ```cpp
 void createMarker(const glm::vec3& position, vle::EngineDevice& device, vle::ObjectMap& objects)
@@ -227,7 +218,6 @@ void createMarker(const glm::vec3& position, vle::EngineDevice& device, vle::Obj
 void destroyMarker(vle::id_t markerObjectId, vle::ObjectMap& objects)
 ```
 - Deletes marker if it belongs to current evidence ID
-- Prevents deletion of other users' markers
 - Removes from scene and saves updated list
 
 ```cpp
@@ -252,31 +242,21 @@ glm::vec3 getMarkerPosition(vle::id_t objectId, const vle::ObjectMap& objects) c
 ```
 - Query methods for marker information
 
-#### Marker Appearance
-
-- **Model**: `markerPin.obj` (3D pin/marker model from assets)
-- **Scale**: `{1.0f, 0.8f, 1.0f}` (slightly flattened)
-- **Default Color**: `{0.9f, 0.9f, 0.9f}` (light gray)
-- **Selected Color**: `{1.0f, 0.1f, 0.1f}` (red)
-- **Rotation**: `{π, yaw, 0}` (upside-down pin facing camera)
-
 ---
 
 ## Integration with AndroidEngine
-
-The PickingSystem is fully integrated into the main render loop:
 
 ### Initialization (AndroidEngine Constructor)
 
 ```cpp
 pickingRenderSystem = std::make_unique<PickingRenderSystem>(
     _device,
-    width,
-    height,
-    globalSetLayout,
-    renderPass,
-    "picking.vert.spv",
-    "picking.frag.spv"
+    _win.getWidth(),
+    _win.getHeight(),
+    globalSetLayout->getDescriptorSetLayout(),
+    _renderer.getSwapChainRenderPass(),
+    "shaders/index_shader.vert.spv",
+    "shaders/index_shader.frag.spv"
 );
 ```
 
@@ -328,137 +308,19 @@ if (shouldPick) {
 void onTap(uint32_t x, uint32_t y)
 ```
 - Single tap: Shows marker information
-- Sets `shouldPickForDelete = true`
 
 ```cpp
 void onDoubleTap(uint32_t x, uint32_t y)
 ```
 - Double tap on point cloud: Creates marker
 - Double tap on marker: Deletes marker
-- Sets `shouldPickForDelete = false`
 
 ---
 
-## Shader Implementation
-
-The picking shaders must output to multiple render targets:
-
-### Vertex Shader (`picking.vert.spv`)
-
-```glsl
-layout(location = 0) in vec3 position;
-
-layout(location = 0) out vec3 worldPos;
-layout(location = 1) flat out uint objectID;
-layout(location = 2) flat out uint vertexID;
-
-layout(push_constant) uniform Push {
-    mat4 modelMatrix;
-    uint objectID;
-    float pointSize;
-} push;
-
-layout(set = 0, binding = 0) uniform GlobalUbo {
-    mat4 projection;
-    mat4 view;
-    // ...
-} ubo;
-
-void main() {
-    vec4 worldPosition = push.modelMatrix * vec4(position, 1.0);
-    worldPos = worldPosition.xyz;
-    
-    gl_Position = ubo.projection * ubo.view * worldPosition;
-    gl_PointSize = push.pointSize;
-    
-    objectID = push.objectID;
-    vertexID = gl_VertexIndex;
-}
-```
-
-### Fragment Shader (`picking.frag.spv`)
-
-```glsl
-layout(location = 0) in vec3 worldPos;
-layout(location = 1) flat in uint objectID;
-layout(location = 2) flat in uint vertexID;
-
-layout(location = 0) out uvec2 outID;        // Color attachment 0
-layout(location = 1) out vec4 outPosition;   // Color attachment 1
-
-void main() {
-    outID = uvec2(objectID, vertexID);
-    outPosition = vec4(worldPos, 1.0);
-}
-```
-
----
-
-## Performance Considerations
-
-### Optimization Strategies
-
-1. **Off-screen Rendering**: Picking render happens in parallel with main render
-2. **Minimal Data Transfer**: Only 1 pixel (16 bytes) copied from GPU to CPU
-3. **Staging Buffers**: Host-visible buffers avoid mapping overhead
-4. **Lazy Evaluation**: Picking only occurs on user tap, not every frame
-5. **Attribute Filtering**: Picking shaders only use position attribute, skipping normals/colors/UVs
-
-### Performance Characteristics
-
-- **Picking overhead**: ~0.5-2ms (render to framebuffer)
-- **Copy overhead**: ~0.1ms (1 pixel copy)
-- **CPU wait**: Depends on queue depth, typically 1-5ms
-- **Total latency**: ~2-10ms from tap to result
-
-### Memory Usage
-
-For a 1080p display:
-- **Color image**: 1920 × 1080 × 8 bytes = ~16 MB
-- **Position image**: 1920 × 1080 × 16 bytes = ~32 MB
-- **Depth image**: 1920 × 1080 × 4 bytes = ~8 MB
-- **Total**: ~56 MB GPU memory
-
----
-
-## Coordinate System Notes
-
-### Android Touch Coordinates
-- Origin: Top-left corner
-- X-axis: Left to right (0 to width)
-- Y-axis: Top to bottom (0 to height)
-
-### Vulkan Image Coordinates
-- Origin: Top-left corner
-- X-axis: Left to right
-- Y-axis: Top to bottom
-
-**No Y-flip needed on Android** (unlike desktop platforms where Y=0 is at bottom)
-
----
-
-## Limitations and Future Enhancements
-
-### Current Limitations
+## Current Limitations
 
 1. **Single-pixel picking**: Can miss small objects or thin geometry
-2. **Synchronous wait**: `vkDeviceWaitIdle()` stalls pipeline
-3. **No area selection**: Cannot select multiple points at once
-4. **Fixed point size**: 10.0f pixels for point clouds
-
-### Planned Enhancements
-
-```cpp
-//TODO: Add area selection picking support
-// Achieve this by allowing the user to pick 4 points to form a rectangle
-```
-
-**Possible improvements**:
-- Multi-pixel kernel (3×3 or 5×5) for more robust picking
-- Asynchronous readback using fence synchronization
-- Area/rectangle selection for batch operations
-- Ray-casting integration for secondary validation
-- Picking confidence scores based on depth derivatives
+2. **No area selection**: Cannot select multiple points at once
 
 ---
 
@@ -473,7 +335,6 @@ For a 1080p display:
 - Validate coordinate transformation (screen → framebuffer)
 
 **Issue**: Wrong object picked
-- Verify objectID uniqueness across all objects
 - Check matrix transformations in push constants
 - Ensure depth testing is enabled
 
@@ -583,16 +444,3 @@ if (shouldPick && shouldPickForDelete) {
     }
 }
 ```
-
----
-
-## Conclusion
-
-The PickingSystem provides a robust, GPU-accelerated solution for 3D object interaction and evidence marker management in the NFI-ScanApp. By leveraging Vulkan's MRT capabilities and deferred rendering techniques, it achieves low-latency, accurate picking even with complex point cloud scenes containing millions of points.
-
-The system's modular design separates concerns:
-- **PickingFramebuffer**: GPU resource management
-- **PickingRenderSystem**: Rendering and readback pipeline
-- **MarkerManager**: High-level marker logic and persistence
-
-This architecture allows for easy maintenance, testing, and future enhancements while maintaining high performance and reliability.
