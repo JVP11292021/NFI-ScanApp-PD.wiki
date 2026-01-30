@@ -360,7 +360,6 @@ android {
 Minmap does **NOT** use shaders as it's a purely computational library for 3D reconstruction. However:
 
 - **COLMAP Backend**: Uses CPU-based algorithms
-- **GPU Acceleration**: CUDA for feature extraction (optional)
 - **Graphics Output**: When visualizing results, use:
   - **GLSL**: For real-time visualization
   - **HLSL**: For Windows visualization
