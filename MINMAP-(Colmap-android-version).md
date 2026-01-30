@@ -428,14 +428,8 @@ Solution:
 
 ### Required
 
-- **COLMAP** - Structure from Motion library
-- **Boost** - C++ libraries (filesystem, system)
-- **OpenCV** - Computer vision (3.4+)
+- **FreeImage** - Image tools
 - **Eigen** - Linear algebra
-
-### Optional
-
-- **CUDA** - GPU acceleration for feature extraction
 - **Ceres Solver** - Non-linear optimization (included in COLMAP)
 
 ### Development
@@ -542,6 +536,6 @@ For issues and questions:
 
 ## Conclusion
 
-Minmap provides a production-ready Structure from Motion pipeline optimized for mobile and embedded platforms. By following this guide and leveraging the provided examples, you can efficiently create 3D reconstructions from image sequences. For advanced use cases, refer to the COLMAP documentation and explore the source code comments for additional configuration options.
+Minmap provides a production-ready Structure from Motion pipeline optimized for mobile and embedded platforms. By following this guide and leveraging the provided examples, you can efficiently create 3D reconstructions from image sequences. For advanced use cases, refer to the [COLMAP](https://colmap.github.io/legacy/3.12/index.html) documentation and explore the source code comments for additional configuration options.
 
-**Happy Reconstructing! 🎯**
+**Happy Reconstructing!**
