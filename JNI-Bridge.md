@@ -2,7 +2,7 @@
 
 ## Overview
 
-The NFI-ScanApp uses **Java Native Interface (JNI)** to bridge between the Kotlin/Android UI layer and native C++ code. This enables high-performance graphics rendering (Vulkan), 3D reconstruction (COLMAP), and real-time point cloud interaction.
+The NFI-ScanApp uses **Java Native Interface (JNI)** to bridge between the Kotlin/Android UI layer and native C++ code.
 
 The application has **two main JNI bridges**:
 
