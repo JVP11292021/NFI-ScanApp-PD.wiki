@@ -1,6 +1,6 @@
 # Kotlin
 
-This document is a professional, repository-specific guide to Kotlin usage and project conventions for the `com.example.ipmedth_nfi` codebase. It is suitable for a GitHub Wiki or README. JNI/native details are intentionally excluded.
+The UI of this project has mainly been realized with Jetpack Compose using Kotlin, an open-source, statically-typed programming language that supports both object-oriented and functional programming. Below is a detailed description about the implementation of it regarding this project and what the user can expect.
 
 Table of contents
 - [Overview](#overview)
@@ -226,12 +226,3 @@ override fun loadAllProjects(): List<Onderzoek> {
 - Coroutines: https://kotlinlang.org/docs/coroutines-overview.html
 - kotlinx.serialization: https://github.com/Kotlin/kotlinx.serialization
 - Navigation Compose: https://developer.android.com/jetpack/compose/navigation
-
----
-
-If you'd like, I can:
-- Move this file to a different location (for example `docs/kotlin/Kotlin.md`) or add it directly to the Wiki.
-- Create a companion `CONTRIBUTING.md` or short coding-conventions file to reinforce team rules.
-- Add unit test skeletons for `AppViewModel` and `SessionViewModel`.
-
-Tell me which of those you'd like next and I will proceed.
